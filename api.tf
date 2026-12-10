@@ -4,7 +4,7 @@ resource "apim_apiv4" "marwa_exercice_28" {
   version         = "1.0"
   type            = "PROXY"
   lifecycle_state = "CREATED"
-  state = "STARTED"
+  state           = "STARTED"
 
   tags = ["marwa-rezgui-homework"]
 
@@ -25,11 +25,21 @@ resource "apim_apiv4" "marwa_exercice_28" {
     type = "http-proxy"
     endpoints = [{
       name                  = "httpbin"
+      tenants               = ["marwa-dev"]
       type                  = "http-proxy"
       weight                = 1
       inherit_configuration = false
       configuration = jsonencode({
         target = "https://httpbin.org"
+      })
+      }, {
+      name                  = "postman"
+      type                  = "http-proxy"
+      weight                = 1
+      inherit_configuration = false
+      tenants               = ["marwa-test"]
+      configuration = jsonencode({
+        target = "https://postman-echo.com"
       })
     }]
   }]

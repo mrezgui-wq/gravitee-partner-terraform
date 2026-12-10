@@ -9,3 +9,7 @@ crash.log
 
 actions-runner/
 actions-runner-linux-*.tar.gz
+api.tf.backup-*
+ci-plan.json
+*.tfplan
+*.tfstate.backup*
