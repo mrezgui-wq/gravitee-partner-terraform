@@ -1,0 +1,36 @@
+name: Gravitee Terraform CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gravitee-terraform
+  cancel-in-progress: false
+
+jobs:
+  terraform:
+    runs-on: [self-hosted, linux, x64]
+
+    env:
+      APIM_CLOUD_TOKEN: ${{ secrets.APIM_CLOUD_TOKEN }}
+      TF_IN_AUTOMATION: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Terraform plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          DIR=/home/mrezgui_naoplay_fr/gravitee-partner-terraform
+          test -f "$DIR/terraform.tfstate"
+          cp api.tf provider.tf .terraform.lock.hcl "$DIR/"
+          cd "$DIR"
+          terraform init -input=false -lockfile=readonly
+          terraform plan -input=false

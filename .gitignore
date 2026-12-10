@@ -1,0 +1,11 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+*.tfplan.*
+crash.log
+.env
+
+actions-runner/
+actions-runner-linux-*.tar.gz
