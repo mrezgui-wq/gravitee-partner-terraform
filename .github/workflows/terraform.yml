@@ -1,4 +1,4 @@
-name: Gravitee Terraform CI
+name: Gravitee Terraform CI/CD
 
 on:
   push:
@@ -24,13 +24,33 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Terraform plan
+      - name: Terraform plan and apply
         shell: bash
         run: |
           set -euo pipefail
+
           DIR=/home/mrezgui_naoplay_fr/gravitee-partner-terraform
-          test -f "$DIR/terraform.tfstate"
-          cp api.tf provider.tf .terraform.lock.hcl "$DIR/"
           cd "$DIR"
+          test -f terraform.tfstate
+
+          cp terraform.tfstate terraform.tfstate.pre-ci-backup
+          cp "$GITHUB_WORKSPACE/api.tf" .
+          cp "$GITHUB_WORKSPACE/provider.tf" .
+          cp "$GITHUB_WORKSPACE/.terraform.lock.hcl" .
+
           terraform init -input=false -lockfile=readonly
-          terraform plan -input=false
+          terraform plan -input=false -out=ci.tfplan
+          terraform show -json ci.tfplan > ci-plan.json
+
+          python3 - <<'PY'
+          import json
+          with open("ci-plan.json") as f:
+              plan = json.load(f)
+          for resource in plan.get("resource_changes", []):
+              actions = resource["change"]["actions"]
+              if "delete" in actions:
+                  raise SystemExit("Suppression interdite : " + resource["address"])
+          print("Plan validé : aucune suppression")
+          PY
+
+          terraform apply -input=false ci.tfplan
